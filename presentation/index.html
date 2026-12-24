@@ -114,6 +114,9 @@ body{margin:0;color:var(--ink);font:16px/1.65 "Segoe UI",Inter,system-ui,-apple-
 .t.clu{padding:9px 13px}.tbl th{text-transform:none}.chh span{max-width:290px}
 @media(max-width:900px){.hm{display:none}.tbl td,.tbl th{padding:3px 6px}}
 @media(min-width:901px) and (max-height:740px){.step h1{font-size:clamp(30px,3.5vw,48px)}.chh b{font-size:clamp(54px,6vw,78px)}}.t b{font-weight:650}
+</style><style id="guard">
+html body #top{background:var(--sk1);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(min-width:901px){html body .step{opacity:0;visibility:hidden;transition:opacity .14s linear,visibility 0s .14s}html body .step.on{opacity:1;visibility:visible;transition:opacity .32s ease .3s,visibility 0s .3s}}
 </style></head><body data-ch="0">
 <canvas id="stars"></canvas>
 <header id="top"><div class="brand"><i></i><span class="l-vi">Rối loạn giấc ngủ · Dữ liệu định tính</span><span class="l-en">Sleep disorder · Categorical data</span></div><nav id="nav"></nav><div class="tg"><span id="clk" title="22:00 → 06:00">22:00</span><button id="lg" title="VI/EN">EN</button><button id="th" title="Sáng/Tối · Light/Dark">☀</button></div><div id="prog"></div></header>
@@ -821,4 +824,12 @@ addEventListener('scroll',onScroll,{passive:true});
 readPal();size();geom();renderCol();requestAnimationFrame(frame);show(0);onScroll();
 window.__SL={STEPS,ST,show:i=>{$$('.step',colEl)[i].scrollIntoView({block:'center'})},get cur(){return cur},get rect(){return rect}};
 })();
-</script></body></html>
+</script><script id="fitmath">(function(){
+function fit(){document.querySelectorAll('.katex-display').forEach(function(d){var p=d.parentElement,k=d.querySelector('.katex-html');if(!k||!d.offsetParent)return;d.style.fontSize='';
+ var f=parseFloat(getComputedStyle(d).fontSize),n=0;function over(){return Math.max(d.scrollWidth-d.clientWidth,p&&getComputedStyle(p).overflowX!=='visible'?p.scrollWidth-p.clientWidth:0,k.scrollWidth-d.clientWidth)>1}
+ while(over()&&n++<16&&f>8){f*=.95;d.style.fontSize=f+'px'}})}
+var t;function go(){clearTimeout(t);t=setTimeout(fit,120)}
+addEventListener('load',go);addEventListener('resize',go);document.fonts&&document.fonts.ready.then(go);
+new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+document.addEventListener('click',go);go()})();</script><script id="homelink">(function(){var b=document.querySelector('header .brand,.bar .brand');if(!b)return;function go(e){if(e.type==='keydown'&&e.key!=='Enter')return;e.preventDefault();location.href='../index.html'}
+b.style.cursor='pointer';b.setAttribute('title','Trang tổng quan · Overview');if(b.tagName==='A')b.setAttribute('href','../index.html');else{b.setAttribute('role','link');b.tabIndex=0;b.addEventListener('keydown',go)}b.addEventListener('click',go)})()</script></body></html>
