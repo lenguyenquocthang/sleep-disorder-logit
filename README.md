@@ -1,30 +1,56 @@
-# Sleep-disorder logit
+# Sleep Disorder and Lifestyle: Models for Categorical Data
 
-> Part of my [quant portfolio](https://github.com/lenguyenquocthang/quant-portfolio).
+A comparison of the linear probability model, logit, probit and Firth logit on the **Sleep Health and Lifestyle dataset (374 rows, synthetic data)**, with inference and cross-validation based on distinct profiles. Group study; part of my [quant portfolio](https://github.com/lenguyenquocthang/quant-portfolio).
 
-Re-analysis of a categorical-data-analysis paper that fits a logit for sleep disorder on the public *Sleep Health and Lifestyle* dataset (374 rows).
+**Pages:** [Landing](https://lenguyenquocthang.github.io/sleep-disorder-logit/) · [Scroll presentation](https://lenguyenquocthang.github.io/sleep-disorder-logit/presentation/) · [Research report](https://lenguyenquocthang.github.io/sleep-disorder-logit/report/)
 
-## Data
-Public dataset (Kaggle, "Sleep Health and Lifestyle Dataset"); not redistributed here.
+> The data are synthetic. The results illustrate methods and support no medical conclusion.
+
+## Method
+
+$$\text{LPM: }\pi=x'\beta,\qquad \text{Logit: }\ln\frac{\pi}{1-\pi}=x'\beta,\qquad \text{Probit: }\pi=\Phi(x'\beta),\qquad \text{Firth: }\ell^*(\beta)=\ell(\beta)+\tfrac12\ln|I(\beta)|$$
+
+The outcome is $y=1$ for insomnia or sleep apnea. Rows with the same value on all 11 explanatory variables form one profile. Standard errors are clustered by profile, and cross-validation (5 folds, 50 repetitions) keeps every profile in a single fold.
+
+## Main findings
+
+| Item | Result |
+|---|---|
+| Duplicates | 374 rows hold 109 profiles and 132 distinct records; 22 profiles carry more than one sleep state |
+| Association | All four factors are related to sleep state; Cramér's V is 0.81 for BMI, 0.50 for sleep duration, 0.36 for quality and 0.33 for stress |
+| LPM, logit, probit | Identical classification at a threshold of 0.5 (78.3% in sample); AIC 362.76 (logit) and 362.90 (probit) |
+| Separation | Two cells contain a single outcome, so two logit coefficients are not finite; Firth estimation gives finite values |
+| Extended model | Only BMI (OR 64.3, 95% CI 17.6–235.6) and high stress (OR 12.0, 1.9–74.8) are significant; on distinct records the BMI odds ratio is 10.0 |
+| Splitting by row | The AUC of the three-factor model is 0.822 when split by row and 0.780 when split by profile |
+| Unseen profiles | Accuracy is 74.2% for the three-factor model, 90.6% for BMI alone and 90.7% for the extended model |
+| Extended model against BMI alone | Brier difference −0.004, 95% CI −0.013 to 0.003 |
+
+| Model (AUC) | In sample | Split by row | Split by profile | 132 distinct records |
+|---|---|---|---|---|
+| Three factors | 0.845 | 0.822 | 0.780 | 0.695 |
+| BMI only | 0.905 | 0.886 | 0.880 | 0.722 |
+| BMI and three factors | 0.933 | 0.918 | 0.915 | 0.787 |
+| Extended (BMI, stress, gender, age, sleep hours) | 0.935 | 0.927 | 0.922 | 0.798 |
+| Extended and occupation | 0.933 | 0.922 | 0.917 | 0.800 |
+
+## Limitations
+
+Synthetic data; 109 independent profiles, so intervals are wide; BMI is closely tied to occupation (132 of the 145 rows for nurses, salespeople and teachers are overweight or obese); groups were chosen from the same data.
+
+## Repository
+
+| Path | Content |
+|---|---|
+| `presentation/` | Scroll presentation (VI/EN, light/dark) |
+| `report/` | Research report (VI/EN) |
+| `data/` | Data file and notes |
+| `reestimation/` | Python code, results (JSON) and figure |
+| `SUMMARY.md` | One-page summary |
+
 ```bash
-python run.py --data Sleep_health_and_lifestyle_dataset.xlsx --out results && python make_figures.py
+cd reestimation && pip install -r requirements.txt
+python run.py
+python make_figures.py
 ```
 
-## Findings
-1. **Quasi-complete separation.** The paper's binned logit (duration, quality, stress) has coefficients of magnitude 16–22 and implausible odds ratios; the MLE is not finite. Different software stops at different iterations, so reported estimates differ between packages (a typical symptom of separation).
-2. **Duplicate profiles.** The 374 rows contain only **109 distinct full-covariate profiles**, so ordinary k-fold CV leaks identical rows across folds. Grouped CV (GroupKFold on profile) lowers the original model's AUC from 0.82 (naive) to **0.77**.
-3. **Omitted variable.** BMI category dominates: adding BMI, age and gender lifts grouped-CV AUC to **0.925**. In that model, sleep duration is not significant (LR p = 0.24) whereas BMI is (LR = 73, p ≈ 1e−17) and stress is (p = 1.5e−4).
-4. **Firth penalised logit** gives a finite odds ratio for overweight/obese ≈ 64 (95% CI 20–204). Average marginal effects: +55 pp (overweight) and +61 pp (obese) in sleep-disorder probability.
-5. **Cluster-robust inference by profile** is used for p-values since duplicated rows are not independent. Multinomial (none / insomnia / apnea) accuracy is 91%.
-
-| Model | In-sample AUC | Naive CV | Grouped CV |
-|---|---|---|---|
-| M0 paper spec | 0.846 | 0.821 | 0.772 |
-| M1 numeric duration + stress | 0.860 | 0.843 | 0.795 |
-| M2 + age, BMI, gender | 0.944 | 0.927 | 0.925 |
-| M3 + occupation | 0.953 | 0.921 | 0.903 |
-| M4 M2 + sleep quality | 0.942 | 0.927 | 0.925 |
-
-**Caveat:** the dataset is small with many duplicated rows; the result is about methodology (separation, leakage), not clinical inference.
-
-![auc](results/figures/fig1_auc.png)
+Academic analysis, not medical advice.
